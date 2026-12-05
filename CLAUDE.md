@@ -1,6 +1,6 @@
 # Theater Crawler — Teatrul Dramaturgilor Români
 
-Current stage: Stage 5 — Verification and documentation (done, awaiting the owner's commit and push; then the owner makes the repo public). Results in `VERIFICATION.md`.
+Current stage: complete — all stages (0-5) done, verified (`VERIFICATION.md`) and published; repository is public.
 Findings about the site are in `docs/site-notes.md`; design decisions in `docs/decisions.md`.
 
 ## Purpose
