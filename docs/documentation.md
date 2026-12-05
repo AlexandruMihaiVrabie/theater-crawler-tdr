@@ -204,9 +204,60 @@ network.
 
 ## 3. Use of AI tools
 
-> **To be written by the author.** This chapter describes the AI tools used, with examples of
-> prompts and answers, the problems met and a critical analysis of the proposed solutions (see the
-> course requirements and `Jurnal_prompturi_AI.md`).
+**Tool.** Claude Code (Anthropic), an AI coding agent, used inside VS Code. It can read and write
+files in the project folder and run terminal commands (tests, the crawler, MySQL queries) when
+allowed. The full prompt history is kept in `Jurnal_prompturi_AI.md`.
+
+**How the work was divided.** I used the AI as the implementer and kept the role of project owner.
+
+- **My part (architecture, delegation, decisions):** I wrote the project brief before any code:
+  the stack (HTTPX, BeautifulSoup, Protego, PyMySQL with plain SQL, Flask), the module structure,
+  six stages with a definition of done for each, and a verification plan. I set hard rules: respect
+  robots.txt and a 2 s delay, never invent data (unpublished fields stay `NULL`), never put
+  credentials in committed files, and **the AI never runs git commands that write or publish**: I
+  made every commit and push myself. At the start of each stage the AI presented the open questions
+  with trade-offs and a recommendation, and I decided. Examples of my decisions: crawl all 74 shows
+  including the archive (with an `is_current` flag); a fixed calendar window of the current month
+  plus 3 (I chose this over the AI's first recommendation because it is more predictable); delete
+  future performances that disappear from the site, but only after a complete crawl; store
+  web-sized posters instead of the 2–34 MB originals; trim the saved test pages before the repository
+  became public. I also did the checks that need a person: the site in a browser at desktop and phone
+  width, and the app with Wi-Fi turned off.
+- **The AI's part (the repetitive, time-consuming work):** analysing the site's HTML, writing the
+  crawler, parsers, SQL, templates and CSS, writing the 128 tests, re-parsing all 74 show pages
+  after every parser change to find the cases still wrong, running the real crawls and the 17
+  verification checks, and drafting the README and the documentation.
+
+**Prompt examples.** My prompts were short, because the brief already held the context:
+
+- *"ok your recommendations are solid, but i think that option c with the fixed window is the most
+  reliable one"*: the AI had explained three options for the calendar window with trade-offs; it
+  implemented my choice and made the number of months configurable.
+- *"ok, lets disect the problems / continua"*: the AI listed the show pages whose parsed fields
+  looked wrong (for example a review quote taken as the description, or a character named
+  "Asistent regie" filed under the creative team), fixed the rules one by one, and showed before/after
+  results for all 74 pages to prove that nothing else changed.
+- *"actually do this, venv.nosync + symlink"*: for a macOS problem (iCloud hid files inside `.venv`,
+  which broke the imports) I rejected the AI's first proposal (moving the project out of the Desktop
+  folder) and chose this fix instead.
+
+**Problems and critical analysis.**
+
+- **The brief's assumptions were wrong, and the AI's site analysis caught it** before coding:
+  about 70 links became 74 shows in two separate grids, and "about 35 events" was in fact the 35 day
+  cells of the calendar (12 real events). Checking the real site first was worth it.
+- **The AI makes mistakes that only show in real data.** After switching to web-sized posters, a
+  real crawl showed that nothing had changed: the AI's skip rule kept the old file. It was caught
+  because each stage ended with checks on the database, not only on tests; the AI fixed it and
+  added a test for that case. Its time estimates were also optimistic (about 6 minutes predicted,
+  8 measured for the first crawl).
+- **Parsing hand-made pages risks rules that fit one page and break another.** The AI's answer,
+  re-checking all 74 pages after every change and adding a test per rule, worked, but the parsers
+  still depend on the site's current HTML.
+- **Limits of delegation.** The AI works fast and follows the rules it is given, but it can't
+  judge what matters to the user or to the course. Decisions about scope, data and publishing stayed
+  with me, and every result I report was measured, not taken from the AI's description (see
+  `VERIFICATION.md`).
 
 ## 4. Installation and running
 
