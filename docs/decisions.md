@@ -44,3 +44,4 @@ Short record of design decisions and the reason for each (useful for the oral ex
 | 38 | Title search uses SQL `LIKE` on the `utf8mb4_unicode_ci` column, wildcards escaped | The collation ignores case and diacritics (`iarna` finds "iarnă"), with no extra column or library. |
 | 39 | Server-rendered pages, plain CSS, no JavaScript, no CDN or web fonts | Works with the network off (the app reads only from MySQL) and stays fast on phones. |
 | 40 | The frontend is branded "Theater Crawler", marked as an unofficial student project, and credits the source on every page | It must not look like, or be mistaken for, the theater's official site. |
+| 41 | Fixtures trimmed before the repo goes public (scripts except JSON-LD, styles, meta, forms, `data-*`/`style` attributes removed) | Owner's choice: less copied third-party content (2.8 MB -> 1.1 MB) while tests still run on the real page structure; all tests pass unchanged. |

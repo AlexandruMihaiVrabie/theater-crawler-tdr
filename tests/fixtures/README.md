@@ -1,8 +1,11 @@
 # Test fixtures
 
-Verbatim copies of public pages from https://teatruldramaturgilor.ro, downloaded on
-**2026-12-05** with the project's `PoliteFetcher` (robots.txt respected, 2 s delay).
-They are used only for offline parser tests. Content © Teatrul Dramaturgilor Români.
+Copies of public pages from https://teatruldramaturgilor.ro, downloaded on
+**2026-12-05** with the project's `PoliteFetcher` (robots.txt respected, 2 s delay), then
+**trimmed** to what the parsers read: scripts (except the JSON-LD event data), styles, meta tags,
+iframes, SVG icons, forms, comments and `data-*` / `style` attributes were removed. The HTML
+structure, CSS classes, text, images and links are unchanged. They are used only for offline
+tests. Content © Teatrul Dramaturgilor Români.
 
 | File | Source URL | Why it is here |
 |---|---|---|
@@ -22,5 +25,5 @@ They are used only for offline parser tests. Content © Teatrul Dramaturgilor Ro
 | `show_calatoarea-si-shakespeare.html` | `/calatoarea-si-shakespeare/` | characters named like team roles (`Asistent regie: …`, `Actor 1: …`) |
 | `show_junglateve.html` | `/junglateve/` | description in a blockquote introduced by `NAME:`, review quotes, no author |
 
-Before the repository is made public, the owner decides whether to keep, trim or regenerate
-these files.
+The owner chose to trim them before the repository was made public (2.8 MB -> 1.1 MB); the
+`event_*.html` pages document the event page structure and are not used by tests.

@@ -1,6 +1,6 @@
 # Theater Crawler — Teatrul Dramaturgilor Români
 
-Current stage: Stage 4 — Flask frontend (done, awaiting the owner's visual check, commit and push).
+Current stage: Stage 5 — Verification and documentation (done, awaiting the owner's commit and push; then the owner makes the repo public). Results in `VERIFICATION.md`.
 Findings about the site are in `docs/site-notes.md`; design decisions in `docs/decisions.md`.
 
 ## Purpose

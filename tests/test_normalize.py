@@ -101,7 +101,7 @@ def test_url_normalization_and_hash() -> None:
     assert len(url_hash(b)) == 64
 
 
-def test_poster_original_preferred_then_largest() -> None:
+def test_poster_web_sized_preferred_then_original() -> None:
     src = "https://x.ro/wp-content/uploads/Afis-IONA-723x1024.jpg"
     srcset = (
         "https://x.ro/wp-content/uploads/Afis-IONA-723x1024.jpg 723w, "
