@@ -1,0 +1,7 @@
+{# Poster image or a text placeholder; expects `item` with title and poster_path. #}
+{% if item.poster_path %}
+  <img class="poster" src="{{ url_for('static', filename=item.poster_path) }}"
+       alt="Poster: {{ item.title }}" loading="lazy" decoding="async">
+{% else %}
+  <div class="poster poster-missing" role="img" aria-label="No poster published"><span>{{ item.title }}</span></div>
+{% endif %}

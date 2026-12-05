@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import logging
 import os
+import re
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
@@ -18,6 +19,7 @@ logger = logging.getLogger(__name__)
 POSTERS_DIR = PACKAGE_DIR / "web" / "static" / "posters"
 STATIC_PREFIX = "posters"  # poster_path is relative to web/static/
 MAX_POSTER_BYTES = 10 * 1024 * 1024
+_STORED_NAME_RE = re.compile(r"^[0-9a-f]{64}\.(?:jpg|png|gif|webp)$")
 
 # Magic bytes -> (MIME type, file extension). The type comes from the bytes, not the URL.
 _SIGNATURES: list[tuple[bytes, str, str]] = [
@@ -97,3 +99,20 @@ def download_poster(
         except ValueError as exc:
             logger.warning("Poster candidate rejected: %s (%s)", url, exc)
     return None
+
+
+def remove_unreferenced(referenced: set[str], directory: Path = POSTERS_DIR) -> list[str]:
+    """Delete stored poster files whose name is not in `referenced`; return the names removed.
+
+    Only files this module wrote (`<sha256>.<ext>`) are considered; anything else in the
+    directory (.gitkeep, files added by hand) is left alone.
+    """
+    keep = {Path(path).name for path in referenced}
+    removed = []
+    if not directory.is_dir():
+        return removed
+    for file in sorted(directory.iterdir()):
+        if file.is_file() and _STORED_NAME_RE.match(file.name) and file.name not in keep:
+            file.unlink()
+            removed.append(file.name)
+    return removed

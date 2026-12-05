@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Teatrul Dramaturgilor Români: repertoire and schedule</h1>
+  <p class="lead">Shows and performances collected by a polite crawler and served from a local database.</p>
+  <ul class="stats">
+    <li><strong>{{ stats.current_shows }}</strong> current shows</li>
+    <li><strong>{{ stats.archive_shows }}</strong> in the archive</li>
+    <li><strong>{{ stats.upcoming_performances }}</strong> upcoming performances</li>
+  </ul>
+  <p class="actions">
+    <a class="button" href="{{ url_for('pages.shows') }}">Browse shows</a>
+    <a class="button button-secondary" href="{{ url_for('pages.schedule') }}">Full schedule</a>
+  </p>
+</section>
+
+<section>
+  <h2>Coming up</h2>
+  {% if upcoming %}
+    {% for day, items in upcoming | groupby_day %}
+      <h3 class="day">{{ day | day }}</h3>
+      <ul class="perf-list">{% for p in items %}{% include "_performance.html" %}{% endfor %}</ul>
+    {% endfor %}
+  {% else %}
+    <p class="empty">No upcoming performances are published yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

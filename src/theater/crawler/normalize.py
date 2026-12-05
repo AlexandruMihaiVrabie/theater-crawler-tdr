@@ -217,8 +217,18 @@ def strip_size_suffix(url: str) -> str:
     return _SIZE_SUFFIX_RE.sub("", url)
 
 
+# A "web-sized" poster: WordPress variant whose longest side is in this range (px).
+WEB_POSTER_SIDE = (600, 1100)
+
+
 def poster_candidates(src: str | None, srcset: str | None = None) -> list[str]:
-    """Poster URLs in order of preference: original, then largest srcset entry, then src."""
+    """Poster URLs in order of preference.
+
+    1. web-sized WordPress variants (longest side 600-1100 px), largest first: originals are
+       often print files of 10-30 MB;
+    2. the original (no `-WxH` suffix);
+    3. every other variant, largest first.
+    """
     found: list[tuple[int, str]] = []
     if srcset:
         for part in srcset.split(","):
@@ -236,11 +246,18 @@ def poster_candidates(src: str | None, srcset: str | None = None) -> list[str]:
             for candidate in (original, url):
                 if candidate not in ordered:
                     ordered.append(candidate)
-    # The original (no size suffix) first, then the remaining variants largest-first.
     originals = [u for u in ordered if not _SIZE_SUFFIX_RE.search(u)]
-    resized = [u for u in ordered if _SIZE_SUFFIX_RE.search(u)]
-    resized.sort(key=lambda u: -int(_SIZE_SUFFIX_RE.search(u).group(1)))  # type: ignore[union-attr]
-    return originals + resized
+    resized = sorted(
+        (u for u in ordered if _SIZE_SUFFIX_RE.search(u)), key=lambda u: -_longest_side(u)
+    )
+    low, high = WEB_POSTER_SIDE
+    web = [u for u in resized if low <= _longest_side(u) <= high]
+    return web + originals + [u for u in resized if u not in web]
+
+
+def _longest_side(url: str) -> int:
+    match = _SIZE_SUFFIX_RE.search(url)
+    return max(int(match.group(1)), int(match.group(2))) if match else 0
 
 
 # ---- matching events to shows -------------------------------------------------

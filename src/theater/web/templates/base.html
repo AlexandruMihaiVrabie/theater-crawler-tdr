@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Theater Crawler{% endblock %} · Theater Crawler</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="{{ url_for('pages.index') }}">Theater Crawler</a>
+      <nav aria-label="Main">
+        {% set endpoint = request.endpoint or '' %}
+        <a href="{{ url_for('pages.shows') }}" {% if endpoint.startswith('pages.show') %}aria-current="page"{% endif %}>Shows</a>
+        <a href="{{ url_for('pages.schedule') }}" {% if endpoint == 'pages.schedule' %}aria-current="page"{% endif %}>Schedule</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Unofficial student project (Web Technologies). Not affiliated with the theater.
+        Repertoire and schedule collected from
+        <a href="https://teatruldramaturgilor.ro/" rel="noopener">teatruldramaturgilor.ro</a>.</p>
+      {% if last_crawl %}<p>Last updated: {{ last_crawl | datetime }}</p>{% endif %}
+    </div>
+  </footer>
+</body>
+</html>

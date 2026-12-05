@@ -129,7 +129,11 @@ def test_show_iona() -> None:
         "Muzică originală",
         "Costume",
     ]
-    assert s.poster_candidates[0] == f"{BASE}/wp-content/uploads/Afis-IONA-WEB-2024.jpg"
+    assert s.poster_candidates[:3] == [
+        f"{BASE}/wp-content/uploads/Afis-IONA-WEB-2024-768x1088.jpg",  # web-sized first
+        f"{BASE}/wp-content/uploads/Afis-IONA-WEB-2024-723x1024.jpg",
+        f"{BASE}/wp-content/uploads/Afis-IONA-WEB-2024.jpg",  # original as fallback
+    ]
     assert s.archive_marker is False
 
 
@@ -153,7 +157,7 @@ def test_show_names_only_cast_with_alternates() -> None:
     assert s.team[0] == {"role": "Versiune scenică", "name": "Daniel Hara"}
     assert not any("Coproducție" in t["role"] for t in s.team)  # organisations, not people
     assert s.premiere_date is None and s.age_recommendation is None
-    assert s.poster_candidates[0].endswith("/Afis-A-MURIT-BUBI.png")
+    assert any(c.endswith("/Afis-A-MURIT-BUBI.png") for c in s.poster_candidates)
 
 
 def test_show_character_colon_name_cast_and_age() -> None:

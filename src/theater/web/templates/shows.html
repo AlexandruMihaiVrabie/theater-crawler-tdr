@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Shows{% endblock %}
+{% block content %}
+<h1>Shows</h1>
+<form class="filters" method="get" action="{{ url_for('pages.shows') }}" role="search">
+  <label for="q">Search by title</label>
+  <div class="search-row">
+    <input id="q" name="q" type="search" value="{{ query }}" maxlength="100" placeholder="e.g. iona">
+    <button type="submit">Search</button>
+    {% if query %}<a class="reset" href="{{ url_for('pages.shows') }}">Clear</a>{% endif %}
+  </div>
+</form>
+
+{% if query %}<p class="result-count">{{ total }} result{{ '' if total == 1 else 's' }} for “{{ query }}”</p>{% endif %}
+
+{% if total == 0 %}
+  <p class="empty">No show title matches “{{ query }}”.</p>
+{% endif %}
+
+{% for heading, group in [("Current repertoire", current), ("Archive", archive)] if group %}
+<section>
+  <h2>{{ heading }} <span class="count">({{ group | length }})</span></h2>
+  <ul class="card-grid">
+    {% for item in group %}
+    <li class="card">
+      <a href="{{ url_for('pages.show_detail', show_id=item.id) }}">
+        {% include "_poster.html" %}
+        <span class="card-title">{{ item.title }}</span>
+        {% if item.author %}<span class="card-meta">{{ item.author }}</span>{% endif %}
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endfor %}
+{% endblock %}

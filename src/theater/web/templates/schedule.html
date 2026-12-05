@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Schedule{% endblock %}
+{% block content %}
+<h1>Schedule</h1>
+<form class="filters filters-inline" method="get" action="{{ url_for('pages.schedule') }}">
+  <div>
+    <label for="month">Month</label>
+    <select id="month" name="month">
+      <option value="">Upcoming (from today)</option>
+      {% for m in months %}<option value="{{ m }}" {% if m == month %}selected{% endif %}>{{ m | month }}</option>{% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="venue">Venue</label>
+    <select id="venue" name="venue">
+      <option value="">All venues</option>
+      {% for v in venues %}<option value="{{ v }}" {% if v == venue %}selected{% endif %}>{{ v }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="filter-actions">
+    <button type="submit">Apply</button>
+    {% if month or venue %}<a class="reset" href="{{ url_for('pages.schedule') }}">Reset</a>{% endif %}
+  </div>
+</form>
+
+<p class="result-count">{{ count }} performance{{ '' if count == 1 else 's' }}
+  {%- if month %} in {{ month | month }}{% else %} from today{% endif %}
+  {%- if venue %} at {{ venue }}{% endif %}</p>
+
+{% if days %}
+  {% for day, items in days %}
+    <h2 class="day">{{ day | day }}</h2>
+    <ul class="perf-list">{% for p in items %}{% include "_performance.html" %}{% endfor %}</ul>
+  {% endfor %}
+{% else %}
+  <p class="empty">No performances match these filters.</p>
+{% endif %}
+{% endblock %}

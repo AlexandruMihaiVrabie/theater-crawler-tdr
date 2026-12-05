@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{{ show.title }}{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="{{ url_for('pages.shows') }}">← All shows</a></p>
+<article class="show">
+  <div class="show-poster">{% set item = show %}{% include "_poster.html" %}</div>
+  <div class="show-main">
+    <h1>{{ show.title }}</h1>
+    {% if not show.is_current %}<p><span class="badge">Archive</span></p>{% endif %}
+    <dl class="facts">
+      {% if show.author %}<dt>Author</dt><dd>{{ show.author }}</dd>{% endif %}
+      {% if show.director %}<dt>Director</dt><dd>{{ show.director }}</dd>{% endif %}
+      {% if show.duration_text %}<dt>Duration</dt><dd>{{ show.duration_text }}</dd>{% endif %}
+      {% if show.age_recommendation %}<dt>Age</dt><dd>{{ show.age_recommendation }}</dd>{% endif %}
+      {% if show.premiere_date %}<dt>Premiere</dt><dd>{{ show.premiere_date | day }}</dd>{% endif %}
+    </dl>
+
+    <section>
+      <h2>Upcoming performances</h2>
+      {% if performances %}
+        <ul class="perf-list perf-list-dated">
+          {% for p in performances %}
+          <li class="perf">
+            <time class="perf-time" datetime="{{ p.start_at.isoformat() }}">{{ p.start_at | datetime }}</time>
+            <div class="perf-body"><span class="perf-meta">{{ p.venue }}{% if p.performance_type %} · {{ p.performance_type }}{% endif %}</span>
+              {% if p.status and p.status != 'scheduled' %}<span class="badge badge-warn">{{ p.status }}</span>{% endif %}</div>
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="empty">No upcoming performances in the schedule.</p>
+      {% endif %}
+    </section>
+
+    {% if show.description_paragraphs %}
+    <section class="description">
+      <h2>About</h2>
+      {% for paragraph in show.description_paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+    </section>
+    {% endif %}
+
+    {% if show.cast %}
+    <section>
+      <h2>Cast</h2>
+      <ul class="people">
+        {% for member in show.cast %}
+        <li>{% if member.character %}<span class="role">{{ member.character }}</span>{% endif %}<span class="name">{{ member.name }}</span></li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
+    {% if show.team %}
+    <section>
+      <h2>Creative team</h2>
+      <ul class="people">
+        {% for member in show.team %}<li><span class="role">{{ member.role }}</span><span class="name">{{ member.name }}</span></li>{% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
+    <p class="source">Source: <a href="{{ show.source_url }}" rel="noopener">{{ show.title }} on teatruldramaturgilor.ro</a></p>
+  </div>
+</article>
+{% endblock %}

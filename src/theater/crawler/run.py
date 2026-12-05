@@ -28,7 +28,12 @@ from theater.crawler.discovery import (
 from theater.crawler.fetcher import CrawlBlocked, FetchError, PoliteFetcher
 from theater.crawler.normalize import poster_candidates
 from theater.crawler.parsers import ParseError, parse_show
-from theater.crawler.posters import POSTERS_DIR, download_poster, file_matches
+from theater.crawler.posters import (
+    POSTERS_DIR,
+    download_poster,
+    file_matches,
+    remove_unreferenced,
+)
 from theater.db import connect
 from theater.repository import (
     delete_unseen_performances,
@@ -51,6 +56,7 @@ class RunSummary:
     shows_saved: int = 0
     posters_downloaded: int = 0
     posters_unchanged: int = 0
+    posters_removed: int = 0
     shows_without_poster: list[str] = field(default_factory=list)
     months: list[str] = field(default_factory=list)
     empty_months: list[str] = field(default_factory=list)
@@ -100,6 +106,8 @@ def crawl(
                 conn, fetcher, settings.base_url, now, posters_dir, skip_posters, summary
             )
             _crawl_calendar(conn, fetcher, settings, now, aliases, summary)
+            if not skip_posters and not summary.errors:
+                _remove_unused_posters(conn, posters_dir, summary)
         except CrawlBlocked as exc:
             conn.rollback()
             summary.blocked = str(exc)
@@ -110,6 +118,14 @@ def crawl(
     summary.requests = int(getattr(fetcher, "request_count", 0))
     summary.seconds = round(time.monotonic() - started, 1)
     return summary
+
+
+def _remove_unused_posters(conn: Connection, posters_dir: Path, summary: RunSummary) -> None:
+    """Delete poster files no show points to any more (only after a run without errors)."""
+    with conn.cursor() as cur:
+        cur.execute("SELECT poster_path FROM shows WHERE poster_path IS NOT NULL")
+        referenced = {row["poster_path"] for row in cur.fetchall()}
+    summary.posters_removed = len(remove_unreferenced(referenced, posters_dir))
 
 
 def _crawl_shows(
@@ -149,8 +165,10 @@ def _crawl_shows(
         if not candidates:
             summary.shows_without_poster.append(entry.url)
             continue
+        # Skip only when the stored poster is already the first choice; otherwise retry the
+        # list (the preferred size may have become available, or the preference changed).
         current = show_poster(conn, show_id) or {}
-        if current.get("poster_source_url") in candidates and file_matches(
+        if current.get("poster_source_url") == candidates[0] and file_matches(
             current.get("poster_path"), current.get("poster_hash"), posters_dir
         ):
             summary.posters_unchanged += 1
@@ -221,7 +239,8 @@ def format_summary(summary: RunSummary) -> str:
         "Crawl summary",
         f"  shows:         {summary.shows_saved}/{summary.shows_found} saved",
         f"  posters:       {summary.posters_downloaded} downloaded, "
-        f"{summary.posters_unchanged} unchanged, {len(summary.shows_without_poster)} missing",
+        f"{summary.posters_unchanged} unchanged, {len(summary.shows_without_poster)} missing, "
+        f"{summary.posters_removed} unused files removed",
         f"  months:        {', '.join(summary.months) or '-'}"
         f" (empty: {', '.join(summary.empty_months) or 'none'})",
         f"  performances:  {summary.performances_saved} saved from {summary.events_found} events,"

@@ -110,9 +110,9 @@ def test_poster_original_preferred_then_largest() -> None:
     )
     assert strip_size_suffix(src) == "https://x.ro/wp-content/uploads/Afis-IONA.jpg"
     assert poster_candidates(src, srcset) == [
-        "https://x.ro/wp-content/uploads/Afis-IONA.jpg",
+        "https://x.ro/wp-content/uploads/Afis-IONA-723x1024.jpg",  # web-sized first
+        "https://x.ro/wp-content/uploads/Afis-IONA.jpg",  # then the original
         "https://x.ro/wp-content/uploads/Afis-IONA-1446x2048.jpg",
-        "https://x.ro/wp-content/uploads/Afis-IONA-723x1024.jpg",
         "https://x.ro/wp-content/uploads/Afis-IONA-212x300.jpg",
     ]
     assert poster_candidates(None) == []

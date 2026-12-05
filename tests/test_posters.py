@@ -12,6 +12,7 @@ from theater.crawler.posters import (
     detect_image_type,
     download_poster,
     file_matches,
+    remove_unreferenced,
     store_poster,
 )
 
@@ -94,3 +95,16 @@ def test_download_poster_falls_back_to_next_candidate(tmp_path: Path) -> None:
 def test_download_poster_returns_none_when_all_fail(tmp_path: Path) -> None:
     assert download_poster(BytesFetcher({}), ["https://t.ro/a.jpg"], tmp_path) is None
     assert download_poster(BytesFetcher({}), [], tmp_path) is None
+
+
+def test_remove_unreferenced_deletes_only_unused_stored_posters(tmp_path: Path) -> None:
+    used = store_poster(PNG, "u1", tmp_path)
+    unused = store_poster(JPEG, "u2", tmp_path)
+    (tmp_path / ".gitkeep").write_text("")
+    (tmp_path / "notes.txt").write_text("added by hand")
+    removed = remove_unreferenced({used.path}, tmp_path)
+    assert removed == [Path(unused.path).name]
+    assert sorted(f.name for f in tmp_path.iterdir()) == sorted(
+        [".gitkeep", "notes.txt", Path(used.path).name]
+    )
+    assert remove_unreferenced(set(), tmp_path / "missing") == []

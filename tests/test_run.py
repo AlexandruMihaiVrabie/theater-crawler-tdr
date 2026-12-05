@@ -112,7 +112,7 @@ def test_full_crawl_saves_shows_posters_and_performances(
     assert iona["is_current"] == 1 and iona["poster_storage"] == "file"
     poster_file = tmp_path / Path(iona["poster_path"]).name
     assert hashlib.sha256(poster_file.read_bytes()).hexdigest() == iona["poster_hash"]
-    assert iona["poster_source_url"].endswith("/Afis-IONA-WEB-2024.jpg")  # original first
+    assert iona["poster_source_url"].endswith("/Afis-IONA-WEB-2024-768x1088.jpg")  # web-sized
     assert iona["poster_mime_type"] == "image/png"  # from the bytes, not the URL
     assert len(list(tmp_path.iterdir())) == 9
     assert "Crawl summary" in format_summary(summary)
@@ -199,3 +199,51 @@ def test_performance_removed_from_site_is_deleted(settings: Settings, tmp_path: 
     rows = query(settings, "SELECT source_url FROM performances")
     assert len(rows) == 5
     assert not any("iona-3decembrie" in r["source_url"] for r in rows)
+
+
+def test_unused_poster_files_are_removed_after_a_clean_run(
+    settings: Settings, tmp_path: Path
+) -> None:
+    december = f"{BASE}/evenimente/luna/2026-12/"
+    stale = tmp_path / ("0" * 64 + ".jpg")
+    stale.write_bytes(b"\xff\xd8\xff old poster")
+    # With page errors (404 show pages) nothing is removed.
+    run(settings, FakeSite(), tmp_path)
+    assert stale.exists()
+    # A clean run: only the shows that exist, every event matched.
+    site = FakeSite({december: month_without(UNSTORED_EVENTS)})
+    site.pages[f"{BASE}/repertoriu/"] = repertoire_with_fixture_shows_only()
+    summary = run(settings, site, tmp_path)
+    assert summary.errors == [] and summary.posters_removed == 1
+    assert not stale.exists()
+    assert len(list(tmp_path.iterdir())) == 9  # the posters still referenced
+
+
+def repertoire_with_fixture_shows_only() -> bytes:
+    """Derived: the real repertoire page with every card except the 9 fixture shows removed."""
+    soup = BeautifulSoup((FIXTURES / "repertoriu.html").read_bytes(), "lxml")
+    keep = {f"{BASE}/{slug}/" for slug in SHOW_SLUGS}
+    for card in soup.select("div.vc_grid-item"):
+        link = card.select_one("a.vc_gitem-link[href]")
+        if link is None or link["href"].rstrip("/") + "/" not in keep:
+            card.decompose()
+    return str(soup).encode()
+
+
+def test_poster_is_replaced_when_a_better_candidate_exists(
+    settings: Settings, tmp_path: Path
+) -> None:
+    run(settings, FakeSite(), tmp_path)
+    conn = connect(settings, settings.db_test_name)
+    with conn.cursor() as cur:  # simulate a poster stored under the old order (original first)
+        cur.execute(
+            "UPDATE shows SET poster_source_url = %s WHERE source_url LIKE %s",
+            (f"{BASE}/wp-content/uploads/Afis-IONA-WEB-2024.jpg", "%/iona/"),
+        )
+    conn.commit()
+    conn.close()
+    site = FakeSite()
+    summary = run(settings, site, tmp_path)
+    assert summary.posters_downloaded == 1 and summary.posters_unchanged == 8
+    rows = query(settings, "SELECT poster_source_url FROM shows WHERE source_url LIKE '%/iona/'")
+    assert rows[0]["poster_source_url"].endswith("-768x1088.jpg")

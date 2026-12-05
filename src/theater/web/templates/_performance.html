@@ -1,0 +1,12 @@
+{# One performance row; `p` is a performances row joined with its show. #}
+<li class="perf">
+  <time class="perf-time" datetime="{{ p.start_at.isoformat() }}">{{ p.start_at.strftime('%H:%M') }}</time>
+  <div class="perf-body">
+    <a class="perf-title" href="{{ url_for('pages.show_detail', show_id=p.show_id) }}">{{ p.title }}</a>
+    <span class="perf-meta">
+      {%- if p.venue %}{{ p.venue }}{% endif -%}
+      {%- if p.performance_type %} · {{ p.performance_type }}{% endif -%}
+    </span>
+    {% if p.status and p.status != 'scheduled' %}<span class="badge badge-warn">{{ p.status }}</span>{% endif %}
+  </div>
+</li>

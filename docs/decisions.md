@@ -37,3 +37,10 @@ Short record of design decisions and the reason for each (useful for the oral ex
 | 31 | One transaction per show page; a failed page is reported and skipped; `CrawlBlocked` or a missing repertoire stops the run | The brief: failed pages must not stop the run, but a block must never be worked around. |
 | 32 | Upserts use the MySQL 8 row alias (`INSERT ... AS new ON DUPLICATE KEY UPDATE col = new.col`) and `id = LAST_INSERT_ID(id)` | `VALUES()` in that clause is deprecated since 8.0.20; the id trick returns the existing row id without a second query. |
 | 33 | `run.py` exit codes: 0 clean, 1 completed with page errors, 2 stopped | Usable from a scheduler or a script without parsing the output. |
+| 34 | Posters: prefer the WordPress web-sized variant (longest side 600-1100 px), then the original, then other sizes | Owner's choice: the 74 originals were 157 MB (some are 12-34 MB print files); the frontend needs web-sized images and no new dependency (Pillow) is required. |
+| 35 | After a run without errors, poster files that no show references are deleted (only `<sha256>.<ext>` files) | Owner's choice: they are a regenerable, gitignored cache; files added by hand are never touched. |
+| 36 | Interface in English (labels, dates formatted without the system locale); show content stays as published in Romanian | Project rule (English everywhere) without translating the theater's data. |
+| 37 | `/schedule` defaults to today onwards; the month filter also shows past days of a month | Owner's choice: visitors want what is coming; past months stay reachable. |
+| 38 | Title search uses SQL `LIKE` on the `utf8mb4_unicode_ci` column, wildcards escaped | The collation ignores case and diacritics (`iarna` finds "iarnă"), with no extra column or library. |
+| 39 | Server-rendered pages, plain CSS, no JavaScript, no CDN or web fonts | Works with the network off (the app reads only from MySQL) and stays fast on phones. |
+| 40 | The frontend is branded "Theater Crawler", marked as an unofficial student project, and credits the source on every page | It must not look like, or be mistaken for, the theater's official site. |
