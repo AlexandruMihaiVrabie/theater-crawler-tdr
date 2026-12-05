@@ -1,6 +1,6 @@
 # Theater Crawler — Teatrul Dramaturgilor Români
 
-Current stage: Stage 2 — Discovery, parsers and normalization (done, awaiting the owner's commit and push).
+Current stage: Stage 3 — Persistence, posters and crawler run (done, awaiting the owner's commit and push).
 Findings about the site are in `docs/site-notes.md`; design decisions in `docs/decisions.md`.
 
 ## Purpose
