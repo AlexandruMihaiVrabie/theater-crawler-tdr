@@ -9,6 +9,10 @@ Crawlere si scrapere web.pdf
 Lista proiecte.pdf
 Jurnal_prompturi_AI.md
 
+# Owner's private planning notes
+PLAN_STAGES.md
+VERIFICATION_PLAN.md
+
 # Downloaded posters (keep only the placeholder)
 src/theater/web/static/posters/*
 !src/theater/web/static/posters/.gitkeep
