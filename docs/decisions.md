@@ -16,3 +16,8 @@ Short record of design decisions and the reason for each (useful for the oral ex
 | 10 | Database names from `.env` validated (letters, digits, underscore) | They are interpolated into `CREATE DATABASE`, which cannot use query parameters. |
 | 11 | Schema applied with `mysql -u <user> -p <db> < sql/schema.sql` (setup_db.py kept as an alternative and used by tests) | Owner's choice: plain, visible SQL step. |
 | 12 | venv lives in `.venv.nosync`, `.venv` is a symlink | The project is on an iCloud-synced Desktop; iCloud hides files in `.venv`, and Python 3.12+ ignores hidden `.pth` files (breaks the editable install). |
+| 13 | One worker, fixed delay measured from the end of the previous request; robots.txt `Crawl-delay` used if larger | Simplest way to guarantee the total request rate; no concurrency to coordinate. |
+| 14 | robots.txt: 4xx = no rules, 5xx or unreachable = disallow everything | Common convention (also used by Google); when unsure, do not crawl. |
+| 15 | 404/410 raise `PageNotFound` and do not count toward the failure streak; 429/5xx/timeouts retry with exponential backoff (2, 4, 8 s) and honour `Retry-After` | A missing page is a normal answer; overload signals deserve waiting, not hammering. |
+| 16 | Stop the whole crawl (`CrawlBlocked`) on 401/403, a redirect to `wp-login.php`, a bot-challenge page, `Retry-After` above 300 s, or 5 consecutive failed pages | The brief forbids bypassing blocks; stopping and reporting is the only acceptable reaction. |
+| 17 | Fixtures are verbatim pages, saved once; tests never touch the network | Repeatable tests and no load on the site; derived (edited) fixtures will be labeled as such. |

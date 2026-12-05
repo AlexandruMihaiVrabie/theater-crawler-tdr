@@ -1,0 +1,22 @@
+# Test fixtures
+
+Verbatim copies of public pages from https://teatruldramaturgilor.ro, downloaded on
+**2026-12-05** with the project's `PoliteFetcher` (robots.txt respected, 2 s delay).
+They are used only for offline parser tests. Content © Teatrul Dramaturgilor Români.
+
+| File | Source URL | Why it is here |
+|---|---|---|
+| `robots.txt` | `/robots.txt` | robots rules test |
+| `repertoriu.html` | `/repertoriu/` | show discovery (current + archive grids) |
+| `evenimente_2026-12.html` | `/evenimente/` (= `/evenimente/luna/2026-12/`) | month view, JSON-LD, navigation |
+| `event_iona-3decembrie.html` | `/eveniment/iona-3decembrie/` | event page |
+| `event_a-murit-bubi-sala-dalles.html` | `/eveniment/a-murit-bubi-sala-dalles/` | same show, slug 1, venue "Sala Dalles" |
+| `event_1900-a-murit-bubi-sala-ion-baiesu.html` | `/eveniment/1900-a-murit-bubi-sala-ion-baiesu/` | same show, slug 2, venue "sala „Ion Băieșu”" |
+| `show_iona.html` | `/iona/` | `NAME<br>(character)` cast, role-per-paragraph team, month-only premiere, no age |
+| `show_a-murit-bubi.html` | `/a-murit-bubi/` | names-only cast with alternates, several roles in one paragraph, no premiere |
+| `show_oberdobling-o-iarna-la-viena.html` | `/oberdobling-o-iarna-la-viena/` | `Character: Name` cast, age `+ 14 ani`, two dates |
+| `show_stop-the-tempo.html` | `/stop-the-tempo/` | labels without colons, `cu:` cast, "!" in title vs event title |
+| `show_autorul-e-in-sala.html` | `/autorul-e-in-sala/` | archive show, `Character – Name` cast, missing fields |
+
+Before the repository is made public, the owner decides whether to keep, trim or regenerate
+these files.

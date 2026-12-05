@@ -1,6 +1,7 @@
 # Theater Crawler — Teatrul Dramaturgilor Români
 
-Current stage: Stage 0 — Setup and repository files (done, awaiting the owner's first commit and push)
+Current stage: Stage 1 — Polite fetcher and site recon (done, awaiting the owner's commit and push).
+Findings about the site are in `docs/site-notes.md`.
 
 ## Purpose
 University web project (Tehnologii Web, project 11) and GitHub portfolio project.
