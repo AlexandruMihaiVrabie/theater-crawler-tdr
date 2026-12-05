@@ -31,6 +31,7 @@ class Settings:
     base_url: str
     crawler_contact_email: str
     crawler_delay_seconds: float
+    crawler_months_ahead: int = 3
 
 
 def _require(env: Mapping[str, str], key: str) -> str:
@@ -53,10 +54,13 @@ def settings_from_mapping(env: Mapping[str, str]) -> Settings:
     try:
         port = int(env.get("DB_PORT", "3306"))
         delay = float(env.get("CRAWLER_DELAY_SECONDS", "2"))
+        months_ahead = int(env.get("CRAWLER_MONTHS_AHEAD", "3"))
     except ValueError as exc:
         raise ConfigError(f"Invalid numeric setting: {exc}") from exc
     if delay < 0:
         raise ConfigError("CRAWLER_DELAY_SECONDS must be >= 0")
+    if not 0 <= months_ahead <= 12:
+        raise ConfigError("CRAWLER_MONTHS_AHEAD must be between 0 and 12")
 
     return Settings(
         db_host=env.get("DB_HOST", "127.0.0.1").strip() or "127.0.0.1",
@@ -68,6 +72,7 @@ def settings_from_mapping(env: Mapping[str, str]) -> Settings:
         base_url=_require(env, "BASE_URL").rstrip("/"),
         crawler_contact_email=env.get("CRAWLER_CONTACT_EMAIL", "").strip(),
         crawler_delay_seconds=delay,
+        crawler_months_ahead=months_ahead,
     )
 
 

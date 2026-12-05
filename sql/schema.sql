@@ -5,6 +5,7 @@
 --     (source_url itself is too long for a unique index).
 --   * performances.venue is NOT NULL DEFAULT '' and (show_id, start_at, venue) is UNIQUE
 --     (a NULL venue would break uniqueness).
+--   * shows.is_current: current repertoire vs archive, as published on /repertoriu/.
 -- The database itself is created by `python -m theater.setup_db`, which applies this file
 -- to both DB_NAME and DB_TEST_NAME. No CREATE DATABASE / USE here on purpose.
 
@@ -22,6 +23,8 @@ CREATE TABLE IF NOT EXISTS shows (
     duration_text VARCHAR(255) NULL,
     age_recommendation VARCHAR(255) NULL,
     premiere_date DATE NULL,
+    -- TRUE if listed under "REPERTORIU CURENT" on /repertoriu/, FALSE if under "ARHIVA".
+    is_current BOOLEAN NOT NULL DEFAULT FALSE,
 
     cast_json JSON NULL,
     team_json JSON NULL,
@@ -45,7 +48,8 @@ CREATE TABLE IF NOT EXISTS shows (
     INDEX idx_shows_title (title),
     INDEX idx_shows_author (author),
     INDEX idx_shows_director (director),
-    INDEX idx_shows_premiere_date (premiere_date)
+    INDEX idx_shows_premiere_date (premiere_date),
+    INDEX idx_shows_is_current (is_current)
 )
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb4

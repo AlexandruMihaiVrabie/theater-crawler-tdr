@@ -17,6 +17,10 @@ They are used only for offline parser tests. Content © Teatrul Dramaturgilor Ro
 | `show_oberdobling-o-iarna-la-viena.html` | `/oberdobling-o-iarna-la-viena/` | `Character: Name` cast, age `+ 14 ani`, two dates |
 | `show_stop-the-tempo.html` | `/stop-the-tempo/` | labels without colons, `cu:` cast, "!" in title vs event title |
 | `show_autorul-e-in-sala.html` | `/autorul-e-in-sala/` | archive show, `Character – Name` cast, missing fields |
+| `show_teama-de-a-inota-pe-intuneric.html` | `/teama-de-a-inota-pe-intuneric/` | `regie NAME` credits on one line, `distribuție live action` |
+| `show_brancusi-dragostea-mea.html` | `/brancusi-dragostea-mea/` | `Cu și de:` (performer is also the author), numeric premiere date |
+| `show_calatoarea-si-shakespeare.html` | `/calatoarea-si-shakespeare/` | characters named like team roles (`Asistent regie: …`, `Actor 1: …`) |
+| `show_junglateve.html` | `/junglateve/` | description in a blockquote introduced by `NAME:`, review quotes, no author |
 
 Before the repository is made public, the owner decides whether to keep, trim or regenerate
 these files.

@@ -42,6 +42,13 @@ def test_unsafe_db_name_rejected(bad_name: str) -> None:
         settings_from_mapping({**VALID, "DB_NAME": bad_name})
 
 
+def test_months_ahead_default_and_bounds() -> None:
+    assert settings_from_mapping(VALID).crawler_months_ahead == 3
+    assert settings_from_mapping({**VALID, "CRAWLER_MONTHS_AHEAD": "0"}).crawler_months_ahead == 0
+    with pytest.raises(ConfigError):
+        settings_from_mapping({**VALID, "CRAWLER_MONTHS_AHEAD": "13"})
+
+
 def test_invalid_numbers_rejected() -> None:
     with pytest.raises(ConfigError):
         settings_from_mapping({**VALID, "DB_PORT": "abc"})

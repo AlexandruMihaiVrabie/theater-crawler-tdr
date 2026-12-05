@@ -1,7 +1,7 @@
 # Theater Crawler — Teatrul Dramaturgilor Români
 
-Current stage: Stage 1 — Polite fetcher and site recon (done, awaiting the owner's commit and push).
-Findings about the site are in `docs/site-notes.md`.
+Current stage: Stage 2 — Discovery, parsers and normalization (done, awaiting the owner's commit and push).
+Findings about the site are in `docs/site-notes.md`; design decisions in `docs/decisions.md`.
 
 ## Purpose
 University web project (Tehnologii Web, project 11) and GitHub portfolio project.
@@ -18,6 +18,7 @@ Pinned versions are in `requirements.txt`; ask before changing the stack.
 ## Folder structure
 ```
 sql/schema.sql                     tables shows + performances (no CREATE DATABASE)
+sql/migrations/                    ALTER scripts for databases created before a schema change
 src/theater/config.py              settings from .env
 src/theater/db.py                  PyMySQL connection helpers
 src/theater/setup_db.py            creates both databases and applies the schema

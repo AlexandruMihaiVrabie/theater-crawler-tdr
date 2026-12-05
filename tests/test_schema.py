@@ -29,6 +29,7 @@ def test_schema_applies_and_has_unique_keys(db_settings: Settings) -> None:
         perf_ddl = cur.fetchone()["Create Table"]
 
     assert "UNIQUE KEY `uq_shows_source_url_hash` (`source_url_hash`)" in shows_ddl
+    assert "`is_current` tinyint(1) NOT NULL DEFAULT '0'" in shows_ddl
     assert (
         "UNIQUE KEY `uq_performances_show_start_venue` (`show_id`,`start_at`,`venue`)" in perf_ddl
     )

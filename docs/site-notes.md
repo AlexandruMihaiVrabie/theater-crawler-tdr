@@ -123,6 +123,38 @@ belong to the "upcoming events" sidebar widget: ignore them.
   sentence is about surtitles, not the performance language.
 - Age: present as a separate `+ N ani` line on some pages, missing on others (NULL).
 
+## Stage 2: all 74 show pages (offline dry run, 2026-12-05)
+The parsers were run over all 74 show pages (80 requests in 226 s, 0 errors). Formats found
+beyond the five fixtures above:
+
+- **Credit line** (`>>>`): parts are split on `|` and `,`; role words can be combined
+  (`text și regie: X`); `direcția de scenă`, `coordonare scenică` and `un spectacol de` name the
+  director. On two pages the credit line sits in the main column instead of the header.
+- **Details column**: sometimes `col-sm-3` without the `vc_` prefix; labels can be `<div>`s.
+- **Team**: role and name on one line without a colon (`regie TUDOR LICU`); long combined roles
+  (`Regia, lighting design-ul, ilustrația muzicală`) are kept as published.
+- **Cast labels**: `distribuția`, `distribuție live action`, `Interpretează elevii …:`,
+  `Cu participarea:`; `Cu și de:` means the performer is also the author.
+- **Characters with role-like names** inside a cast paragraph: `Asistent regie: …`,
+  `Asistent medical: …`, `Actor 1: …`, `Polițist 2 / Spectator: …` are cast, not team.
+- **Long character descriptions**: `TANȚI, secretară și dactilografă în cabinetul …:` on its own
+  line, the actor on the next.
+- **Premiere**: numeric dates (`03.03.2023`) and month-only dates (kept as text, date NULL).
+- **Age**: `Spectacol recomandat persoanelor cu vârsta de + 12 ani.`, `16+`, `+ 18 ani (note)`,
+  and restriction sentences (`NU au acces în sală persoanele sub 14 ani!`, kept whole).
+- **Description**: may start with a short heading (`Ștefan Caraman:`); may be text placed directly
+  in a `<blockquote>`; a lone `NAME:` line can introduce a blockquote with the creator's note
+  (Jungla TéVé), while review quotes (critic name at the end) come before it. Lone all-caps
+  attribution lines, `>>> TRAILER` links and `Galeria Foto …` captions are not description.
+  A quote inside a `.box` widget is a testimonial and is skipped (Cu o singură viață has no other
+  text, so its description stays NULL).
+- **Posters**: 4 archive pages have no portrait poster in the details column (only the
+  repertoire card image).
+
+Fill rates after Stage 2 (74 shows): author 61, director 70, description 73, duration 74,
+age 19, premiere text 61 (full date 50), cast 73, team 70, poster 70. The gaps were checked by hand:
+the fields are not published on those pages.
+
 ## Coverage gaps in the real data (for Stage 2 tests)
 - Every one of the 74 repertoire cards has an image, so there is **no real show without a poster**.
   A "no poster" test needs a derived fixture (a real page with the poster `<img>` removed), clearly
