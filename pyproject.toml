@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "theater-crawler"
+version = "0.1.0"
+description = "Polite web crawler and Flask frontend for the Teatrul Dramaturgilor Români repertoire and schedule"
+requires-python = ">=3.12"
+# Pinned dependencies live in requirements.txt.
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+theater = ["web/templates/**/*", "web/static/css/*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"
+markers = [
+    "db: tests that need the local MySQL test database (skipped if it is unavailable)",
+]
+
+[tool.coverage.run]
+source = ["src/theater"]
+branch = true
